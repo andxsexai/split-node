@@ -1,26 +1,162 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #050505;
+  --foreground: #f2feff;
+  --panel: rgba(7, 11, 14, 0.78);
+  --panel-strong: rgba(8, 14, 18, 0.92);
+  --panel-border: rgba(0, 243, 255, 0.18);
+  --accent: #00f3ff;
+  --accent-strong: #49ff9a;
+  --muted: #95adb3;
+  --danger: #ff697f;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans:
+    "Avenir Next",
+    "Segoe UI",
+    "Helvetica Neue",
+    sans-serif;
+  --font-mono:
+    "JetBrains Mono",
+    "SFMono-Regular",
+    "Menlo",
+    "Monaco",
+    monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background:
+    radial-gradient(circle at top left, rgba(0, 243, 255, 0.16), transparent 34%),
+    radial-gradient(circle at bottom right, rgba(73, 255, 154, 0.12), transparent 28%),
+    var(--background);
+  min-height: 100%;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family:
+    "Avenir Next",
+    "Segoe UI",
+    "Helvetica Neue",
+    sans-serif;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  overscroll-behavior-y: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.02), transparent 22%),
+    repeating-linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.015) 0,
+      rgba(255, 255, 255, 0.015) 1px,
+      transparent 1px,
+      transparent 5px
+    );
+  pointer-events: none;
+  opacity: 0.55;
+}
+
+a,
+button,
+input,
+textarea {
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    border-color 180ms ease,
+    background-color 180ms ease,
+    color 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease;
+}
+
+button {
+  touch-action: manipulation;
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(0, 243, 255, 0.36);
+}
+
+.glass-panel {
+  background: linear-gradient(180deg, rgba(16, 24, 29, 0.88), rgba(8, 12, 16, 0.72));
+  border: 1px solid var(--panel-border);
+  box-shadow:
+    0 20px 60px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(18px);
+}
+
+.scan-title {
+  text-shadow:
+    0 0 18px rgba(0, 243, 255, 0.42),
+    0 0 36px rgba(73, 255, 154, 0.18);
+  animation: title-flicker 4.8s ease-in-out infinite;
+}
+
+.radar-grid {
+  background:
+    radial-gradient(circle at center, rgba(73, 255, 154, 0.06), transparent 38%),
+    repeating-radial-gradient(circle at center, rgba(0, 243, 255, 0.12) 0 1px, transparent 1px 48px),
+    repeating-linear-gradient(0deg, rgba(0, 243, 255, 0.08) 0 1px, transparent 1px 44px),
+    repeating-linear-gradient(90deg, rgba(0, 243, 255, 0.08) 0 1px, transparent 1px 44px);
+}
+
+.radar-sweep::after {
+  content: "";
+  position: absolute;
+  inset: -12%;
+  border-radius: 9999px;
+  background: conic-gradient(
+    from 110deg,
+    transparent 0deg,
+    transparent 305deg,
+    rgba(0, 243, 255, 0.04) 330deg,
+    rgba(73, 255, 154, 0.4) 360deg
+  );
+  mix-blend-mode: screen;
+  animation: radar-sweep 5s linear infinite;
+}
+
+.grid-glow {
+  background-image:
+    linear-gradient(90deg, rgba(0, 243, 255, 0.12), transparent),
+    linear-gradient(180deg, rgba(73, 255, 154, 0.12), transparent);
+}
+
+@keyframes radar-sweep {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes title-flicker {
+  0%,
+  19%,
+  21%,
+  64%,
+  100% {
+    opacity: 1;
+  }
+  20%,
+  63% {
+    opacity: 0.8;
+  }
 }

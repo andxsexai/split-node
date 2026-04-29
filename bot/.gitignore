@@ -1,0 +1,9 @@
+.env
+.env.local
+.venv/
+venv/
+__pycache__/
+*.pyc
+subscribers.json
+*.log
+*.err.log
