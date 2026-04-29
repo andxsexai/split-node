@@ -43,8 +43,21 @@ http://localhost:3000?demoTgId=910002&demoName=Bob
 
 - Mini App production URL: [https://split-node.vercel.app](https://split-node.vercel.app)
 - Deploy the Mini App with Vercel.
-- Run the Telegram bot as a persistent worker from [`bot/`](bot/).
+- Run the Telegram bot as a persistent worker from [`bot/`](bot/). A Render
+  blueprint is included in [`render.yaml`](render.yaml).
 - Keep all secrets in hosting provider environment variables, never in Git.
+- GitHub Actions CI checks the Next.js app and bot worker on every push.
+
+### Bot Worker Hosting
+
+Render setup:
+
+1. Create a new Render Blueprint from this repository.
+2. Set `TELEGRAM_BOT_TOKEN` as a secret env var.
+3. Keep `WEBAPP_URL=https://split-node.vercel.app`.
+4. Deploy the `split-node-bot` worker.
+
+After the hosted bot is running, stop any local bot process.
 
 ## Two-device Telegram test
 

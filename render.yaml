@@ -1,0 +1,14 @@
+services:
+  - type: worker
+    name: split-node-bot
+    runtime: docker
+    dockerfilePath: ./bot/Dockerfile
+    dockerContext: ./bot
+    autoDeploy: true
+    envVars:
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: WEBAPP_URL
+        value: https://split-node.vercel.app
+      - key: BOT_USERNAME
+        value: wokzalru_bot
