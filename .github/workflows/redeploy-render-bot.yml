@@ -1,0 +1,15 @@
+name: Redeploy Render bot worker
+
+on:
+  workflow_dispatch:
+
+jobs:
+  redeploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Render Deploy Hook (set RENDER_DEPLOY_HOOK in repo secrets)
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        run: |
+          test -n "$HOOK" || { echo "::error::Missing repository secret RENDER_DEPLOY_HOOK. In Render dashboard: Worker → Manual Deploy → Deploy Hook."; exit 1; }
+          curl -fsS -X POST "$HOOK"

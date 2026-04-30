@@ -1,0 +1,15 @@
+name: Redeploy Vercel production
+
+on:
+  workflow_dispatch:
+
+jobs:
+  redeploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Deploy Hook (set VERCEL_DEPLOY_HOOK in repo secrets)
+        env:
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: |
+          test -n "$HOOK" || { echo "::error::Missing repository secret VERCEL_DEPLOY_HOOK. In Vercel: Project Settings → Git → Deploy Hooks."; exit 1; }
+          curl -fsS -X POST "$HOOK"

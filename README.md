@@ -46,7 +46,29 @@ http://localhost:3000?demoTgId=910002&demoName=Bob
 - Run the Telegram bot as a persistent worker from [`bot/`](bot/). A Render
   blueprint is included in [`render.yaml`](render.yaml).
 - Keep all secrets in hosting provider environment variables, never in Git.
-- GitHub Actions CI checks the Next.js app and bot worker on every push.
+- GitHub Actions CI checks the Mini App and bot worker on every push.
+- Manual redeploy workflows (optional): Actions → **Redeploy Vercel production**
+  (`VERCEL_DEPLOY_HOOK` secret; create the hook under Vercel → Project Settings → Git → Deploy Hooks)
+  or **Redeploy Render bot worker** (`RENDER_DEPLOY_HOOK`; create under Render worker → Deploy Hook).
+
+### Vercel + GitHub integration
+
+Easiest path: link this repository in the Vercel dashboard (Git integration) so
+each push builds production from the repo root (`next`). Alternatively, keep deploying
+via the Vercel CLI and paste the Deploy Hook URL into the `VERCEL_DEPLOY_HOOK`
+repository secret.
+
+### Permanent storage (Supabase)
+
+1. Create a Supabase project.
+2. In the SQL Editor, run [`supabase/schema.sql`](supabase/schema.sql). If you use
+   the Supabase CLI, [`supabase/migrations/20250430120000_init.sql`](supabase/migrations/20250430120000_init.sql)
+   is the same DDL for `supabase db push`.
+3. In Vercel → Project → Settings → Environment Variables (**Production**), set:
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+4. Redeploy (push to `main`, or run the Deploy Hook workflow). Until these are set,
+   [`GET /api/health`](https://split-node.vercel.app/api/health) reports `"provider":"mock"` and `/api/feed` uses `"source":"mock"`; after redeploy they should show **`supabase`**.
 
 ### Bot Worker Hosting
 
@@ -57,7 +79,17 @@ Render setup:
 3. Keep `WEBAPP_URL=https://split-node.vercel.app`.
 4. Deploy the `split-node-bot` worker.
 
-After the hosted bot is running, stop any local bot process.
+After Render is answering `/start`:
+
+1. Turn off macOS persistence (adjust `501` → your `id -u` if needed):
+
+```bash
+launchctl bootout gui/$(id -u)/com.wokzal.split-bot
+```
+
+Optional: remove `~/Library/LaunchAgents/com.wokzal.split-bot.plist` once you no longer run the bot locally.
+
+Only keep one active bot polling Telegram (hosted **or** local), never both with the same token.
 
 ## Two-device Telegram test
 
@@ -84,19 +116,9 @@ python bot.py
 
 Then open `@wokzalru_bot` from two Telegram accounts, send `/start`, tap `Открыть SPLIT`, allow location, enter the same route code, and press `Стать видимым`.
 
-## Supabase Mode
+## Supabase Mode (local)
 
-1. Create a Supabase project.
-2. Run [supabase/schema.sql](supabase/schema.sql) in SQL Editor.
-3. Copy `.env.example` to `.env.local`
-4. Fill:
-
-```bash
-NEXT_PUBLIC_SUPABASE_URL=...
-NEXT_PUBLIC_SUPABASE_ANON_KEY=...
-```
-
-Then restart `npm run dev`.
+Use the same steps as **[Permanent storage (Supabase)](#permanent-storage-supabase)** to create tables, then copy `.env.example` to `.env.local`, set `NEXT_PUBLIC_SUPABASE_*`, and restart `npm run dev`.
 
 ## Bot Pairing
 

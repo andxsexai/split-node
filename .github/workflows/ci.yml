@@ -8,6 +8,10 @@ on:
 jobs:
   mini-app:
     runs-on: ubuntu-latest
+    env:
+      # Prove the bundle builds when Supabase is configured like production (values are placeholders).
+      NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: anon-placeholder-for-ci
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
